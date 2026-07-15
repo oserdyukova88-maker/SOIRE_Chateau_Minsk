@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOIRÉE — выгрузка лидов</title>
+  <style>body{font-family:Arial,sans-serif;background:#f5f0ea;color:#2d2927;margin:0}.wrap{max-width:720px;margin:60px auto;padding:35px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.1)}h1{font-family:Georgia,serif;font-weight:400;font-size:38px}label{display:block;margin:18px 0 7px;font-size:13px}input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #cfc4bc}button{margin-top:22px;padding:14px 22px;border:0;background:#6a3f3f;color:#fff;cursor:pointer}.note{font-size:13px;color:#756b65;margin-top:18px}.local{margin-top:42px;padding-top:25px;border-top:1px solid #ddd}</style>
+</head>
+<body><main class="wrap"><h1>Выгрузка заявок</h1><p>Для публичного сайта используйте Google Apps Script из комплекта. Введите URL веб-приложения и секретный ключ.</p>
+<label>URL Google Apps Script</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec" />
+<label>Секретный ключ</label><input id="key" type="password" placeholder="ADMIN_KEY" />
+<button id="remote">Скачать CSV из Google Sheets</button>
+<div class="local"><h2>Демо-режим</h2><p class="note">Если endpoint не настроен, анкеты сохраняются только в браузере, в котором был открыт лендинг.</p><button id="local">Скачать локальные заявки CSV</button></div>
+<p class="note">Важно: не размещайте admin.html в открытом доступе без дополнительной авторизации на уровне хостинга.</p></main>
+<script>
+const ep=document.getElementById('endpoint'),key=document.getElementById('key');
+ep.value=localStorage.getItem('soireeEndpoint')||'';
+key.value=localStorage.getItem('soireeAdminKey')||'';
+document.getElementById('remote').onclick=()=>{if(!ep.value||!key.value)return alert('Заполните URL и ключ');localStorage.setItem('soireeEndpoint',ep.value);localStorage.setItem('soireeAdminKey',key.value);window.open(ep.value+'?action=export&key='+encodeURIComponent(key.value),'_blank')};
+document.getElementById('local').onclick=()=>{const rows=JSON.parse(localStorage.getItem('soireeLeads')||'[]');if(!rows.length)return alert('Локальных заявок нет');const keys=[...new Set(rows.flatMap(Object.keys))];const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv='\uFEFF'+[keys.map(esc).join(';'),...rows.map(r=>keys.map(k=>esc(r[k])).join(';'))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='soiree_leads.csv';a.click()};
+</script></body></html>
